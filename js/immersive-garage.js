@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 window.THREE = THREE;
 
@@ -29,7 +30,8 @@ window.THREE = THREE;
       title: 'BHARAT MOBILITY POD',
       discipline: 'Transportation Design · Public Mobility',
       subtitle: 'Autonomous Last-Mile Transit Pod for Tier 2 & 3 Indian Corridors',
-      modelUrl: 'assets/Project_1/3D Models/Detailed Sharp V2 · Highest 3D model.glb',
+      modelUrl: 'assets/Project_1/3D Models/Detailed Sharp V2 · Highest 3D model.optimized.glb',
+      fallbackUrl: 'assets/Project_1/3D Models/Detailed Sharp V2 · Highest 3D model.glb',
       targetScale: 3.6,
       cameraOffset: new THREE.Vector3(0, 1.7, 5.6),
       footprint: { w: 1.38, l: 3.6, h: 1.7 }
@@ -40,7 +42,8 @@ window.THREE = THREE;
       title: 'EMERGENCY COMMUNICATION SYSTEMS',
       discipline: 'Disaster Resilience & Hardware Design',
       subtitle: 'Decentralized Kinetic Mesh Hardware for Extreme Himalayan Terrain',
-      modelUrl: 'assets/Project_2/3D Models/Max · Highest 3D model.glb',
+      modelUrl: 'assets/Project_2/3D Models/Max · Highest 3D model.optimized.glb',
+      fallbackUrl: 'assets/Project_2/3D Models/Max · Highest 3D model.glb',
       targetScale: 1.8,
       cameraOffset: new THREE.Vector3(0, 1.6, 5.2),
       footprint: { w: 1.1, l: 1.8, h: 1.4 }
@@ -75,6 +78,10 @@ window.THREE = THREE;
   const bayPackageHelpers = {};
   const bayLoadedFlags = {};
   const bayLoadingFlags = {};
+  const bayLoadingProgress = {};
+  const bayLoadingError = {};
+  const activeCrossfades = [];
+  let backgroundPreloadTimer = null;
   const dustSystems = [];
 
   // Studio Lighting Entities (Track the active bay across the 500m+ colonnade)
@@ -190,13 +197,22 @@ window.THREE = THREE;
       powerPreference: 'high-performance'
     });
     renderer.setSize(W, H);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.6));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5));
     renderer.setClearColor(0xbdb8ae, 1);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.02;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    // WebGL Context Loss & Restore handling (Mobile resilience)
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      console.warn('[Colonnade Garage] WebGL context lost. Pausing GPU tasks.');
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      console.info('[Colonnade Garage] WebGL context restored.');
+    });
 
     // 2. Scene with atmospheric Sunday morning haze (Dense at threshold to veil distant objects)
     scene = new THREE.Scene();
@@ -497,10 +513,24 @@ window.THREE = THREE;
   /* =========================================================================
      LAZY / ON-DEMAND MODEL STREAMING (Guarantees 20 projects never crash VRAM)
      ========================================================================= */
+  /* =========================================================================
+     LAZY / ON-DEMAND MODEL STREAMING (Guarantees 20 projects never crash VRAM)
+     ========================================================================= */
   function manageBayStreaming(targetIndex) {
+    // Stage 2: Immediately load the primary active bay model
     loadBayModel(targetIndex);
-    if (targetIndex > 0) loadBayModel(targetIndex - 1);
-    if (targetIndex < STUDIO_BAYS.length - 1) loadBayModel(targetIndex + 1);
+
+    // Cancel any pending preloads for previous targets
+    if (backgroundPreloadTimer) {
+      clearTimeout(backgroundPreloadTimer);
+      backgroundPreloadTimer = null;
+    }
+
+    // Stage 3: After the active bay scene is interactive, quietly preload adjacent bays
+    backgroundPreloadTimer = setTimeout(() => {
+      if (targetIndex > 0) loadBayModel(targetIndex - 1);
+      if (targetIndex < STUDIO_BAYS.length - 1) loadBayModel(targetIndex + 1);
+    }, 2400);
 
     // Unload distant models (> 2 bays away) to prevent memory bloating over 10 years
     STUDIO_BAYS.forEach((_, idx) => {
@@ -552,6 +582,8 @@ window.THREE = THREE;
     delete bayParts[bay.id];
     bayLoadedFlags[bay.id] = false;
     bayLoadingFlags[bay.id] = false;
+    bayLoadingProgress[bay.id] = 0;
+    bayLoadingError[bay.id] = false;
   }
 
   function loadBayModel(bayIndex) {
@@ -559,85 +591,180 @@ window.THREE = THREE;
     if (!bay || bayLoadedFlags[bay.id] || bayLoadingFlags[bay.id]) return;
 
     bayLoadingFlags[bay.id] = true;
+    bayLoadingError[bay.id] = false;
+    bayLoadingProgress[bay.id] = 0;
+    updatePromenadeUI();
+
     const loader = new GLTFLoader();
+    if (MeshoptDecoder) {
+      loader.setMeshoptDecoder(MeshoptDecoder);
+    }
 
-    loader.load(
-      bay.modelUrl,
-      (gltf) => {
-        bayLoadedFlags[bay.id] = true;
-        bayLoadingFlags[bay.id] = false;
+    const onProgress = (xhr) => {
+      if (xhr.lengthComputable && xhr.total > 0) {
+        const pct = Math.min(99, Math.round((xhr.loaded / xhr.total) * 100));
+        bayLoadingProgress[bay.id] = pct;
+        updatePromenadeUI();
+      }
+    };
 
-        const bayGroup = bayGroups[bayIndex];
-        const tempMesh = bayGroup.userData.tempMesh;
-        if (tempMesh) {
-          bayGroup.remove(tempMesh);
-          if (tempMesh.geometry) tempMesh.geometry.dispose();
-          if (tempMesh.material) tempMesh.material.dispose();
-          bayGroup.userData.tempMesh = null;
-        }
+    const onLoad = (gltf) => {
+      bayLoadedFlags[bay.id] = true;
+      bayLoadingFlags[bay.id] = false;
+      bayLoadingProgress[bay.id] = 100;
+      updatePromenadeUI();
 
-        const model = gltf.scene;
-        bayGroup.userData.modelObj = model;
+      const bayGroup = bayGroups[bayIndex];
+      const model = gltf.scene;
+      bayGroup.userData.modelObj = model;
 
-        const box = new THREE.Box3().setFromObject(model);
-        const size = new THREE.Vector3();
-        box.getSize(size);
+      const box = new THREE.Box3().setFromObject(model);
+      const size = new THREE.Vector3();
+      box.getSize(size);
 
-        const maxDim = Math.max(size.x, size.y, size.z);
-        const targetScale = bay.targetScale / (maxDim || 1);
-        model.scale.setScalar(targetScale);
+      const maxDim = Math.max(size.x, size.y, size.z);
+      const targetScale = bay.targetScale / (maxDim || 1);
+      model.scale.setScalar(targetScale);
 
-        const scaledBox = new THREE.Box3().setFromObject(model);
-        const scaledCenter = new THREE.Vector3();
-        scaledBox.getCenter(scaledCenter);
+      const scaledBox = new THREE.Box3().setFromObject(model);
+      const scaledCenter = new THREE.Vector3();
+      scaledBox.getCenter(scaledCenter);
 
-        model.position.set(-scaledCenter.x, -scaledBox.min.y, -scaledCenter.z);
+      model.position.set(-scaledCenter.x, -scaledBox.min.y, -scaledCenter.z);
 
-        const parts = [];
-        model.traverse(node => {
-          if (node.isMesh) {
-            node.castShadow = true;
-            node.receiveShadow = false;
+      const parts = [];
+      const origMaterials = new Map();
 
-            const originalPos = node.position.clone();
-            const explodedPos = node.position.clone();
+      model.traverse(node => {
+        if (node.isMesh) {
+          node.castShadow = true;
+          node.receiveShadow = false;
 
-            const nodeBox = new THREE.Box3().setFromObject(node);
-            const nodeCenter = new THREE.Vector3();
-            nodeBox.getCenter(nodeCenter);
+          const originalPos = node.position.clone();
+          const explodedPos = node.position.clone();
 
-            const yNorm = (nodeCenter.y - scaledBox.min.y) / (scaledBox.max.y - scaledBox.min.y || 1);
-            if (yNorm > 0.62) explodedPos.y += 0.85;
-            else if (yNorm < 0.28) explodedPos.y -= 0.18;
+          const nodeBox = new THREE.Box3().setFromObject(node);
+          const nodeCenter = new THREE.Vector3();
+          nodeBox.getCenter(nodeCenter);
 
-            if (nodeCenter.x > 0.1) explodedPos.x += 0.55;
-            else if (nodeCenter.x < -0.1) explodedPos.x -= 0.55;
+          const yNorm = (nodeCenter.y - scaledBox.min.y) / (scaledBox.max.y - scaledBox.min.y || 1);
+          if (yNorm > 0.62) explodedPos.y += 0.85;
+          else if (yNorm < 0.28) explodedPos.y -= 0.18;
 
-            if (nodeCenter.z > 0.1) explodedPos.z += 0.45;
-            else if (nodeCenter.z < -0.1) explodedPos.z -= 0.45;
+          if (nodeCenter.x > 0.1) explodedPos.x += 0.55;
+          else if (nodeCenter.x < -0.1) explodedPos.x -= 0.55;
 
-            parts.push({
-              mesh: node,
-              originalPos,
-              explodedPos,
-              originalMat: node.material
+          if (nodeCenter.z > 0.1) explodedPos.z += 0.45;
+          else if (nodeCenter.z < -0.1) explodedPos.z -= 0.45;
+
+          parts.push({
+            mesh: node,
+            originalPos,
+            explodedPos,
+            originalMat: node.material
+          });
+
+          if (node.material) {
+            node.material.roughness = Math.max(node.material.roughness, 0.25);
+            // Record original material transparency for crossfade
+            origMaterials.set(node, {
+              transparent: node.material.transparent,
+              opacity: node.material.opacity
             });
+            node.material.transparent = true;
+            node.material.opacity = 0.0;
+          }
+        }
+      });
 
-            if (node.material) {
-              node.material.roughness = Math.max(node.material.roughness, 0.25);
-            }
+      bayParts[bay.id] = parts;
+      bayGroup.add(model);
+
+      // Start 450ms smooth architectural crossfade between study buck & high-detail model
+      const tempMesh = bayGroup.userData.tempMesh;
+      if (tempMesh) {
+        activeCrossfades.push({
+          bayId: bay.id,
+          bayGroup: bayGroup,
+          model: model,
+          tempMesh: tempMesh,
+          initialTempOpacity: tempMesh.material ? tempMesh.material.opacity : 0.4,
+          origMaterials: origMaterials,
+          startTime: clock.getElapsedTime(),
+          duration: 0.45
+        });
+      } else {
+        // If no placeholder, restore full opacity immediately
+        origMaterials.forEach((orig, node) => {
+          node.material.transparent = orig.transparent;
+          node.material.opacity = orig.opacity;
+        });
+      }
+    };
+
+    const onError = (err) => {
+      console.warn(`[Colonnade] Error loading ${bay.modelUrl}:`, err);
+      // Fallback check
+      if (bay.modelUrl.includes('.optimized.glb') && bay.fallbackUrl) {
+        console.info(`[Colonnade] Retrying with original asset fallback: ${bay.fallbackUrl}`);
+        loader.load(bay.fallbackUrl, onLoad, onProgress, (fallbackErr) => {
+          bayLoadingFlags[bay.id] = false;
+          bayLoadingError[bay.id] = true;
+          updatePromenadeUI();
+          console.error(`[Colonnade] Fallback failed for ${bay.id}:`, fallbackErr);
+        });
+      } else {
+        bayLoadingFlags[bay.id] = false;
+        bayLoadingError[bay.id] = true;
+        updatePromenadeUI();
+      }
+    };
+
+    loader.load(bay.modelUrl, onLoad, onProgress, onError);
+  }
+
+  // Smooth Architectural Crossfade Transition
+  function updateBayCrossfades() {
+    if (activeCrossfades.length === 0) return;
+    const now = clock.getElapsedTime();
+
+    for (let i = activeCrossfades.length - 1; i >= 0; i--) {
+      const cf = activeCrossfades[i];
+      const t = Math.min(1.0, (now - cf.startTime) / cf.duration);
+      const ease = smootherstep(t);
+
+      // Fade in model
+      cf.model.traverse(node => {
+        if (node.isMesh && node.material) {
+          node.material.opacity = ease;
+        }
+      });
+
+      // Fade out placeholder study buck
+      if (cf.tempMesh && cf.tempMesh.material) {
+        cf.tempMesh.material.opacity = (1 - ease) * cf.initialTempOpacity;
+      }
+
+      if (t >= 1.0) {
+        // Restore pristine original material flags
+        cf.origMaterials.forEach((orig, node) => {
+          if (node && node.material) {
+            node.material.transparent = orig.transparent;
+            node.material.opacity = orig.opacity;
           }
         });
 
-        bayParts[bay.id] = parts;
-        bayGroup.add(model);
-      },
-      undefined,
-      (err) => {
-        bayLoadingFlags[bay.id] = false;
-        console.warn(`[Colonnade] Model fallback for ${bay.id}:`, err);
+        // Cleanly dispose of study buck placeholder
+        if (cf.tempMesh) {
+          cf.bayGroup.remove(cf.tempMesh);
+          if (cf.tempMesh.geometry) cf.tempMesh.geometry.dispose();
+          if (cf.tempMesh.material) cf.tempMesh.material.dispose();
+          cf.bayGroup.userData.tempMesh = null;
+        }
+
+        activeCrossfades.splice(i, 1);
       }
-    );
+    }
   }
 
   /* =========================================================================
@@ -997,6 +1124,17 @@ window.THREE = THREE;
     const prevBay = activeBayIndex > 0 ? STUDIO_BAYS[activeBayIndex - 1] : null;
     const nextBay = activeBayIndex < totalBays - 1 ? STUDIO_BAYS[activeBayIndex + 1] : null;
 
+    const isLoading = bayLoadingFlags[currentBay.id];
+    const isError = bayLoadingError[currentBay.id];
+    const progress = bayLoadingProgress[currentBay.id] || 0;
+
+    let bayTagHtml = `<span class="datum-tag">BAY ${currentBay.bayNumber}</span>`;
+    if (isLoading) {
+      bayTagHtml = `<span class="datum-tag streaming" title="Progressive 3D streaming in background">STREAMING ${progress > 0 ? progress + '%' : '3D'}</span>`;
+    } else if (isError) {
+      bayTagHtml = `<span class="datum-tag error">LOAD ERROR</span> <button class="promenade-retry-btn" id="btn-bay-retry" title="Retry 3D download">Retry</button>`;
+    }
+
     promenadeDatum.innerHTML = `
       <div class="promenade-colonnade-nav">
         ${prevBay ? `<button class="promenade-walk-btn prev" id="btn-walk-prev" title="Walk to previous bay">← ${prevBay.bayNumber} ${prevBay.title}</button>` : `<button class="promenade-walk-btn threshold" id="btn-walk-threshold-origin" title="Experience deliberate walk from entrance threshold">⟲ Walk from Threshold</button>`}
@@ -1004,7 +1142,7 @@ window.THREE = THREE;
 
       <div class="datum-coords" style="flex-direction: column; align-items: center; gap: 0.35rem;">
         <div style="display: flex; align-items: center; gap: 0.65rem;">
-          <span class="datum-tag">BAY ${currentBay.bayNumber}</span>
+          ${bayTagHtml}
           <span class="datum-sep">—</span>
           <span class="datum-vehicle">${currentBay.title}</span>
         </div>
@@ -1023,6 +1161,11 @@ window.THREE = THREE;
         ${nextBay ? `<button class="promenade-walk-btn next" id="btn-walk-next" title="Walk to next bay">${nextBay.bayNumber} ${nextBay.title} →</button>` : `<button class="promenade-walk-btn threshold" id="btn-walk-threshold" title="Experience deliberate walk from entrance threshold">Walk from Threshold ⟲</button>`}
       </div>
     `;
+
+    const retryBtn = promenadeDatum.querySelector('#btn-bay-retry');
+    if (retryBtn) {
+      retryBtn.addEventListener('click', () => loadBayModel(activeBayIndex));
+    }
 
     const prevBtn = promenadeDatum.querySelector('#btn-walk-prev');
     if (prevBtn) {
@@ -1136,7 +1279,10 @@ window.THREE = THREE;
   function animate() {
     requestAnimationFrame(animate);
 
-    if (!isVisible) return;
+    if (!isVisible || document.hidden) return;
+
+    // Smooth progressive model crossfades
+    updateBayCrossfades();
 
     // Human arrival walk
     updateArrivalWalk();

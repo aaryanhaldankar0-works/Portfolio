@@ -1,5 +1,42 @@
 import { useState, useEffect } from 'react';
 import Reveal from './Reveal.jsx';
+import { useRotatedImage } from './useRotatedImage.js';
+
+function SketchSheetImage({ page, onSelect }) {
+  const { src: safeSrc, pendingRotation } = useRotatedImage(page.src, page.rotate || 0);
+  return (
+    <button
+      type="button"
+      className="sb-sheet__zoom-btn"
+      onClick={() => onSelect({ ...page, resolvedSrc: safeSrc })}
+      aria-label={`View full sketch: ${page.title}`}
+    >
+      <img
+        src={safeSrc}
+        alt={page.alt || page.title}
+        loading="lazy"
+        className="sb-sheet__image"
+        style={pendingRotation ? { transform: `rotate(${pendingRotation}deg)` } : undefined}
+      />
+      <span className="sb-sheet__zoom-hint" aria-hidden="true">
+        <span>Click to inspect line work</span>
+        <span>🔍</span>
+      </span>
+    </button>
+  );
+}
+
+function LightboxSketchImage({ sketch }) {
+  const { src: safeSrc, pendingRotation } = useRotatedImage(sketch.src, sketch.rotate || 0);
+  return (
+    <img
+      src={sketch.resolvedSrc || safeSrc}
+      alt={sketch.alt || sketch.title}
+      className="sb-lightbox__image"
+      style={pendingRotation ? { transform: `rotate(${pendingRotation}deg)` } : undefined}
+    />
+  );
+}
 
 /**
  * Sketchbook — Workshop Zone 02: Transportation Design Ideation Archive.
@@ -119,23 +156,7 @@ export default function Sketchbook({
                     </div>
                   </div>
                 ) : (
-                  <button
-                    type="button"
-                    className="sb-sheet__zoom-btn"
-                    onClick={() => setSelectedSketch(page)}
-                    aria-label={`View full sketch: ${page.title}`}
-                  >
-                    <img
-                      src={page.src}
-                      alt={page.alt || page.title}
-                      loading="lazy"
-                      className="sb-sheet__image"
-                    />
-                    <span className="sb-sheet__zoom-hint" aria-hidden="true">
-                      <span>Click to inspect line work</span>
-                      <span>🔍</span>
-                    </span>
-                  </button>
+                  <SketchSheetImage page={page} onSelect={setSelectedSketch} />
                 )}
               </div>
 
@@ -195,11 +216,7 @@ export default function Sketchbook({
             >
               ✕
             </button>
-            <img
-              src={selectedSketch.src}
-              alt={selectedSketch.alt || selectedSketch.title}
-              className="sb-lightbox__image"
-            />
+            <LightboxSketchImage sketch={selectedSketch} />
             <div className="sb-lightbox__caption">
               <div>
                 <span className="sb-lightbox__page">Page {selectedSketch.pageNumber}</span>

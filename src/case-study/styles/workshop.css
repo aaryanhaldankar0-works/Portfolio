@@ -542,8 +542,9 @@
 .fn-frame {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
   background: #d9cfbf;
 }
 .fn-polaroid--map .fn-frame { aspect-ratio: 1; }
@@ -863,9 +864,10 @@
 .sb-sheet__visual {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: auto;
+  height: auto;
   background: #1c1a17;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .sb-sheet__zoom-btn {
@@ -883,7 +885,7 @@
 
 .sb-sheet__image {
   width: 100%;
-  height: 100%;
+  height: auto;
   object-fit: contain;
   background: #12110f;
   display: block;
@@ -2045,17 +2047,18 @@
 .wf-card__media-wrap {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: auto;
+  height: auto;
   background: #181512;
   border-radius: 2px;
-  overflow: hidden;
+  overflow: visible;
   margin-bottom: 1.1rem;
 }
 
 .wf-card__image {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+  object-fit: contain;
   display: block;
 }
 

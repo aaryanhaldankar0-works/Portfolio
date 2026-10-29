@@ -1,19 +1,5 @@
 /**
- * BHARAT MOBILITY POD — The Exhibition
- * ---------------------------------------------------------------------------
- * A recruiter-length walkthrough (< 3 minutes). Every room follows one rhythm:
- *
- *   One statement → One paragraph → One image → continue.
- *
- * Rooms:
- *   Hero → The Question → Field Discovery → Key Insight → The Solution →
- *   Engineering Direction → System Vision → Final Vehicle → Deployment →
- *   [Workshop threshold — `workshop` config] → Next Project (via `next`).
- *
- * The full, detailed research story (journey maps, failed concepts, sketch
- * archive, AI workflow, chassis evaluation, fleet AI, ticketing, unions,
- * interior, details) is preserved in `bharat-mobility.workshop.js` and will
- * become the Workshop.
+ * BHARAT MOBILITY POD — Visual-First Exhibition
  */
 
 import fieldNotebook from './bharat-mobility/field-notebook.js';
@@ -22,269 +8,530 @@ import engineeringTableData from './bharat-mobility/engineering-table.js';
 import workflowData from './bharat-mobility/workflow.js';
 import prototypeData from './bharat-mobility/prototype.js';
 
-const img = (label, ratio = '16/9', extra = {}) => ({ kind: 'image', label, ratio, ...extra });
-const render = (label, ratio = '21/9', extra = {}) => ({ kind: 'render', label, ratio, ...extra });
-
-/** One exhibition room: statement → paragraph → optional image or visual block. */
-const room = ({ id, index, label, title, statement, emphasis, note, body, media, block }) => {
-  const blocks = [
-    { type: 'statement', props: { text: statement, emphasis, note, align: 'left' } },
-    { type: 'editorial', props: { body: [body], align: 'offset', showHeadingSlot: false, slotLines: 0 } },
-  ];
-  if (block) {
-    blocks.push(block);
-  } else if (media) {
-    blocks.push({ type: 'fullWidthImage', props: { media, bleed: true } });
-  }
-  return { id, index, label, title, blocks };
-};
-
 const bharatMobility = {
   id: 'bharat-mobility',
-  next: 'ebs-tech', // Emergency Communication Systems (EBS Tech)
+  next: 'ebs-tech',
 
   hero: {
     index: '01',
-    category: 'Transportation Design · Public Mobility Ecosystem',
+    category: 'Fixed-Route Shared Mobility',
     title: 'BHARAT MOBILITY POD',
-    subtitle: 'Designing a scalable public mobility ecosystem for Tier 2 & Tier 3 India.',
-    media: render('BHARAT MOBILITY POD · HERO RENDER', '21/9', {
+    subtitle:
+      'Fixed-route shared electric mobility for narrow Tier 2 & 3 corridors — not an on-demand taxi.',
+    media: {
+      kind: 'render',
+      label: 'BHARAT MOBILITY POD · HERO RENDER',
+      ratio: 'auto',
+      fit: 'contain',
       src: 'assets/Project_1/Renders/render_2.png',
-      alt: 'Bharat Mobility Pod Hero Render · Exterior aerodynamic and architectural view',
-    }),
+      alt: 'Bharat Mobility Pod exterior studio render showing complete vehicle envelope, wheels, and roofline',
+    },
     showSpecs: true,
+    specs: [
+      { label: 'Envelope', value: '3,600 × 1,380 × 1,700 mm' },
+      { label: 'Wheelbase / Floor', value: '1,840 mm · < 320 mm' },
+      { label: 'Variants', value: '4-Seat & 6-Seat Pods' },
+      { label: 'Corridor', value: 'Bidholi → Ghanta Ghar' },
+    ],
     actions: [
       { label: 'Explore in Virtual Garage (3D)', href: '#immersive-garage' },
     ],
   },
 
   sections: [
-    room({
-      id: 'cs-the-question',
+    /* ======================================================================
+       01 — DISCOVERY: The streets defined the problem.
+       ====================================================================== */
+    {
+      id: 'cs-discovery',
       index: '01',
-      label: 'The Question',
-      title: 'THE\nQUESTION.',
-      statement: 'Before designing a vehicle, understand the city.',
-      emphasis: 'understand the city.',
-      note: 'FIRST SEMESTER · DESIGN DIRECTION',
-      body:
-        'My mentor’s advice reframed the brief. Instead of sketching a vehicle, I stepped out of the room to see how Tier 2 and Tier 3 cities actually move.',
-      media: {
-        kind: 'image',
-        label: 'FIELD PHOTOGRAPHY · THE LIVING CITY',
-        ratio: '21/9',
-        src: 'assets/Project_1/Photos/Terrain/WhatsApp Image 2026-03-02 at 12.30.35 AM.jpeg',
-        alt: 'Field photography of Tier 2 & 3 living city streets and terrain',
-      },
-    }),
+      label: 'Discovery',
+      title: 'The streets defined the problem.',
+      intro:
+        '2.4 m lanes block 2.5 m buses, dropping Dehradun bus share to 1.1% and forcing overcrowded Trackers.',
+      blocks: [
+        {
+          type: 'infographic',
+          props: { variant: 'corridor' },
+        },
+        {
+          type: 'collage',
+          props: {
+            bleed: false,
+            images: [
+              {
+                src: 'assets/Project_1/Photos/Terrain/WhatsApp Image 2026-03-02 at 12.30.35 AM.jpeg',
+                alt: 'Vertical portrait photograph of narrow 2.4m market lane in Dehradun where city buses cannot enter',
+                caption: '2.4 m lane blocks 2.5 m bus.',
+                columns: 4,
+              },
+              {
+                src: 'assets/Project_1/Photos/Terrain/WhatsApp Image 2026-03-02 at 12.30.35 AM (2).jpeg',
+                alt: 'Vertical portrait photograph of peri-urban village connector along Bidholi to Prem Nagar corridor',
+                caption: 'Bidholi → Prem Nagar feeder.',
+                columns: 4,
+              },
+              {
+                src: 'assets/Project_1/Photos/Terrain/WhatsApp Image 2026-03-02 at 12.30.36 AM.jpeg',
+                alt: 'Vertical portrait photograph of Prem Nagar to Ghanta Ghar commercial road with heavy curb encroachment',
+                caption: 'Prem Nagar → Ghanta Ghar arterial.',
+                columns: 4,
+              },
+            ],
+          },
+        },
+        {
+          type: 'collage',
+          props: {
+            bleed: false,
+            images: [
+              {
+                src: 'assets/Project_1/Photos/user/Screenshot 2026-10-14 132635.png',
+                alt: 'Interior of shared Tracker showing low roof and cramped inward-facing benches',
+                caption: 'Low roof, perimeter benches.',
+                columns: 4,
+              },
+              {
+                src: 'assets/Project_1/Photos/user/Screenshot 2026-10-14 132655.png',
+                alt: 'Passengers crowded inside shared Tracker with bags on laps',
+                caption: '10–12 riders in 8 seats.',
+                columns: 4,
+              },
+              {
+                src: 'assets/Project_1/Photos/user/Screenshot 2026-10-14 132705.png',
+                alt: 'Overloaded shared transit cabin showing knee collisions in central aisle',
+                caption: 'Knee collisions, >500 mm step.',
+                columns: 4,
+              },
+            ],
+          },
+        },
+        {
+          type: 'journeyMotion',
+          props: {},
+        },
+        {
+          type: 'divider',
+          props: {},
+        },
+      ],
+    },
 
-    room({
-      id: 'cs-field-discovery',
+    /* ======================================================================
+       02 — EXPLORATION: From personal to shared mobility.
+       ====================================================================== */
+    {
+      id: 'cs-exploration',
       index: '02',
-      label: 'Field Discovery',
-      title: 'FIELD\nDISCOVERY.',
-      statement: 'Where buses cannot go, the city improvises.',
-      emphasis: 'the city improvises.',
-      note: 'OBSERVATION · NARROW-ROAD REALITY',
-      body:
-        'Narrow lanes, market streets and village roads shut out conventional buses. Trackers, Vikrams and scooters carry the city instead — and commuters told me a 5 km trip often meant two transfers and long waits.',
-      block: {
-        type: 'collage',
-        props: {
-          caption: 'FIELD PHOTOGRAPHY · NARROW ROAD & TERRAIN REALITY',
-          bleed: true,
-          images: [
-            {
-              src: 'assets/Project_1/Photos/Terrain/WhatsApp Image 2026-03-02 at 12.30.36 AM (2).jpeg',
-              alt: 'Narrow street passage and unpaved terrain in Tier 2 living city',
-              caption: 'Narrow Ingress · 2.4m Width Constraint',
-              span: 'hero',
-            },
-            {
-              src: 'assets/Project_1/Photos/Terrain/WhatsApp Image 2026-03-02 at 12.30.35 AM (2).jpeg',
-              alt: 'Narrow alleyway infrastructure bottleneck',
-              caption: 'Alleyway Bottleneck · Infrastructure Friction',
-              span: 'tall',
-            },
-            {
-              src: 'assets/Project_1/Photos/Terrain/WhatsApp Image 2026-03-02 at 12.30.35 AM (3).jpeg',
-              alt: 'Potholes, dust and rugged terrain transitions',
-              caption: 'Pavement Transitions & Rutted Roads',
-              span: 'standard',
-            },
-            {
-              src: 'assets/Project_1/Photos/Terrain/WhatsApp Image 2026-03-02 at 12.30.35 AM (4).jpeg',
-              alt: 'Informal passenger pickup point without high platforms',
-              caption: 'Curbless Boarding Dynamics',
-              span: 'standard',
-            },
-            {
-              src: 'assets/Project_1/Photos/Terrain/WhatsApp Image 2026-03-02 at 12.30.36 AM.jpeg',
-              alt: 'Market lane traffic density during peak midday transit',
-              caption: 'Midday Congestion & Turning Radius Bottlenecks',
-              span: 'wide',
-            },
-            {
-              src: 'assets/Project_1/Photos/Terrain/WhatsApp Image 2026-03-02 at 12.30.36 AM (1).jpeg',
-              alt: 'Shared transit waiting area',
-              caption: 'Shared Transit Gathering Node',
-              span: 'standard',
-            },
-          ],
+      label: 'Exploration',
+      title: 'From personal to shared mobility.',
+      intro:
+        'Moped-docking concepts lost 65% volume to ramps before pivoting to a dedicated shared cabin.',
+      blocks: [
+        {
+          type: 'infographic',
+          props: { variant: 'evolution' },
         },
-      },
-    }),
+        {
+          type: 'sketchGallery',
+          props: {
+            heading: 'FORM EXPLORATION',
+            subtitle:
+              'Developing compact proportions and a familiar shared-mobility identity.',
+            groups: [
+              {
+                id: 'perspective-study',
+                annotation: 'Perspective study',
+                tier: 'primary',
+                span: 7,
+                src: 'assets/Project_1/Sketches/extracted/sketch-hero-perspective.png',
+                alt: 'Bold black three-quarter vehicle perspective sketch',
+              },
+              {
+                id: 'side-profile',
+                annotation: 'Side profile',
+                tier: 'secondary',
+                span: 5,
+                src: 'assets/Project_1/Sketches/extracted/sketch-side-profile.png',
+                alt: 'Side profile proportion study of compact shared pod',
+              },
+              {
+                id: 'early-proportions',
+                annotation: 'Early proportions',
+                tier: 'cluster',
+                span: 5,
+                sketches: [
+                  {
+                    id: 'early-dock-ramp',
+                    src: 'assets/Project_1/Sketches/extracted/sketch-early-dock-ramp.png',
+                    alt: 'Early docked ramp concept sketch',
+                    weight: 1.05,
+                  },
+                  {
+                    id: 'early-cluster',
+                    src: 'assets/Project_1/Sketches/extracted/sketch-early-cluster.png',
+                    alt: 'Early multi-pod cluster concept sketch',
+                    weight: 0.95,
+                  },
+                  {
+                    id: 'early-pod-side',
+                    src: 'assets/Project_1/Sketches/extracted/sketch-early-pod-side.png',
+                    alt: 'Early single-pod profile concept sketch',
+                    weight: 1.1,
+                  },
+                ],
+              },
+              {
+                id: 'form-refinement',
+                annotation: 'Form refinement',
+                tier: 'supporting',
+                span: 4,
+                src: 'assets/Project_1/Sketches/extracted/sketch-cabin-section.png',
+                alt: 'Longitudinal cabin and wheelbase proportion sketch',
+              },
+              {
+                id: 'front-identity',
+                annotation: 'Front identity',
+                tier: 'ortho',
+                span: 3,
+                sketches: [
+                  {
+                    id: 'ortho-compact',
+                    src: 'assets/Project_1/Sketches/extracted/sketch-ortho-compact.png',
+                    alt: 'Compact rear/front orthographic proportion study',
+                    weight: 0.72,
+                  },
+                  {
+                    id: 'ortho-front',
+                    src: 'assets/Project_1/Sketches/extracted/sketch-front-identity.png',
+                    alt: 'Front orthographic identity study',
+                    weight: 1.28,
+                  },
+                ],
+              },
+            ],
+          },
+        },
+        {
+          type: 'divider',
+          props: {},
+        },
+      ],
+    },
 
-    room({
-      id: 'cs-key-insight',
+    /* ======================================================================
+       03 — FORM & TRUST: Familiar by design.
+       ====================================================================== */
+    {
+      id: 'cs-form-trust',
       index: '03',
-      label: 'Key Insight',
-      title: 'KEY\nINSIGHT.',
-      statement: 'The vehicle wasn’t the problem. The journey was.',
-      emphasis: 'The journey was.',
-      note: 'STRUCTURAL INSIGHT · FROM PRODUCT TO SYSTEM',
-      body:
-        'Friction lived in the transfers, not the ride: 10–15 minutes of waiting at every junction while drivers held out for a full vehicle. Solving the journey mattered more than styling the box.',
-      block: {
-        type: 'journeyMotion',
-      },
-    }),
-
-    room({
-      id: 'cs-the-solution',
-      index: '04',
-      label: 'The Solution',
-      title: 'THE\nSOLUTION.',
-      statement: 'Start from what people already trust.',
-      emphasis: 'already trust.',
-      note: 'HUMAN-CENTERED FOUNDATION',
-      body:
-        'After rejecting an over-engineered first concept, I returned to the Tracker — narrow, easy to board and trusted for decades — and kept its strengths while removing its fumes, noise and steep steps.',
-      block: {
-        type: 'collage',
-        props: {
-          caption: 'FIELD INSPIRATION · THE TRACKER AS BASELINE & IDEATION ARCHIVE',
-          images: [
-            {
-              src: 'assets/Project_1/Photos/Ideations/tata-magic-colour-white.png',
-              alt: 'Tata Magic / Tracker baseline vehicle reference',
-              caption: 'Tata Magic Baseline · Familiar Tier 2/3 civic presence, compact footprint & step-in ergonomics',
-              span: 'hero',
-              fit: 'contain',
-              bg: '#ffffff',
-            },
-            {
-              src: 'assets/Project_1/Photos/Ideations/an autonomous vehicle with no driver modern cmf and tata ace magic passenger stance look moving through rough terrain tier 2 and tier 3_6 seater with 2x2 seating position and 3 rows__3 no of less tra (1).png',
-              alt: 'Ideation Study · Tata Ace stance adapted to autonomous passenger format',
-              caption: 'Autonomous Stance · Magic proportions adapted to electric flatbed',
-              span: 'tall',
-            },
-            {
-              src: 'assets/Project_1/Photos/Ideations/this is a autonomous transit vehicle with capabilities for docking moped, e-bikes, electric cycles roll in roll out style for last mile mobility mostly made for tier 2 and tier 3 cities with congestion p.png',
-              alt: 'Multi-modal transit pod docking ideation',
-              caption: 'Multi-Modal Docking · Roll-in roll-out transit pod concept',
-              span: 'wide',
-            },
-            {
-              src: 'assets/Project_1/Photos/Ideations/6 orthographic drawing views and one isometric view to show a manufacturer .png',
-              alt: 'Dimensional package study',
-              caption: 'Orthographic Views · Packaging & wheelbase verification',
-              span: 'standard',
-            },
-            {
-              src: 'assets/Project_1/Photos/Ideations/this is a autonomous transit vehicle with capabilities for docking moped, e-bikes, electric cycles roll in roll out style for last mile mobility mostly made for tier 2 and tier 3 cities with congesti (2).png',
-              alt: 'Narrow-track passenger pod ideation',
-              caption: 'Congestion Navigation · Narrow track width for organic Indian streetscapes',
-              span: 'half',
-            },
-            {
-              src: 'assets/Project_1/Photos/Ideations/an autonomous vehicle with no driver modern cmf and tata ace magic passenger stance look moving through rough terrain tier 2 and tier 3_6 seater with 3 no of less track width e kick scooter docked on a s.png',
-              alt: 'Integrated e-scooter docking study',
-              caption: 'First-to-Last Mile · Micro-mobility docking integration',
-              span: 'half',
-            },
-          ],
+      label: 'Form & Trust',
+      title: 'Familiar by design.',
+      intro:
+        'Familiar shared-transit proportions in a 3,600 × 1,380 mm footprint signal public access in tight alleys.',
+      blocks: [
+        {
+          type: 'infographic',
+          props: { variant: 'proportions' },
         },
-      },
-    }),
+        {
+          type: 'twoUp',
+          props: {
+            leftSpan: 5,
+            rightSpan: 7,
+            left: {
+              label: 'Tata Magic Baseline',
+              media: {
+                kind: 'image',
+                ratio: 'auto',
+                fit: 'contain',
+                src: 'assets/Project_1/Photos/Ideations/tata-magic-colour-white.png',
+                alt: 'Tata Magic shared passenger vehicle',
+                caption:
+                  'Upright pillars, open glass.',
+              },
+            },
+            right: {
+              label: 'Form Translation',
+              media: {
+                kind: 'image',
+                ratio: 'auto',
+                fit: 'contain',
+                src: 'assets/Project_1/Photos/Ideations/an autonomous vehicle with no driver modern cmf and tata ace magic passenger stance look moving through rough terrain tier 2 and tier 3_6 seater with 2x2 seating position and 3 rows__3 no of less tra (1).png',
+                alt: 'Early exterior form ideation study',
+                caption:
+                  'Familiar silhouette; unvalidated trust intent.',
+              },
+            },
+          },
+        },
+        {
+          type: 'twoUp',
+          props: {
+            leftSpan: 4,
+            rightSpan: 8,
+            left: {
+              label: 'Front CAD (1,380 mm)',
+              media: {
+                kind: 'image',
+                ratio: 'auto',
+                fit: 'contain',
+                src: 'assets/Project_1/Renders/Screenshot 2026-05-08 035007.png',
+                alt: 'Front orthographic CAD view showing 1.380 m narrow track width annotation',
+                caption:
+                  'Clears 2.4 m bottlenecks.',
+              },
+            },
+            right: {
+              label: 'Side CAD (1,840 mm WB)',
+              media: {
+                kind: 'image',
+                ratio: 'auto',
+                fit: 'contain',
+                src: 'assets/Project_1/Renders/Screenshot 2026-05-08 034935.png',
+                alt: 'Side orthographic CAD view with open bi-fold door',
+                caption:
+                  '1,700 mm roof, 2,000 mm door.',
+              },
+            },
+          },
+        },
+        {
+          type: 'fullWidthImage',
+          props: {
+            bleed: false,
+            caption:
+              'Resolved exterior: upright glazing, sacrificial bumpers, corner wheels.',
+            media: {
+              kind: 'render',
+              label: 'FINAL EXTERIOR',
+              ratio: 'auto',
+              fit: 'contain',
+              src: 'assets/Project_1/Renders/Render_1.png',
+              alt: 'Exterior three-quarter studio render of Bharat Mobility Pod',
+            },
+          },
+        },
+        {
+          type: 'divider',
+          props: {},
+        },
+      ],
+    },
 
-    room({
-      id: 'cs-engineering-direction',
+    /* ======================================================================
+       04 — ENGINEERING: Designed around the system.
+       ====================================================================== */
+    {
+      id: 'cs-engineering-autonomy',
+      index: '04',
+      label: 'Engineering',
+      title: 'Designed around the system.',
+      intro:
+        'A decoupled EV skateboard removes driver rental pressure, drops floor height below 320 mm, and seats six.',
+      blocks: [
+        {
+          type: 'infographic',
+          props: { variant: 'autonomy-economics' },
+        },
+        {
+          type: 'architectureComparison',
+          props: {
+            title: 'CHASSIS EVALUATION',
+            options: [
+              {
+                name: 'Monocoque Shell',
+                badge: 'Rejected',
+                isSelected: false,
+                tagline: 'Stamped Body',
+                media: {
+                  kind: 'render',
+                  label: 'MONOCOQUE',
+                  ratio: 'auto',
+                  fit: 'contain',
+                  src: 'assets/Project_1/Renders/Render_6.png',
+                  alt: 'Monocoque shell packaging study render',
+                },
+                attributes: [
+                  { label: 'Floor', value: 'Low', positive: true },
+                  { label: 'Variants', value: 'Single Body', negative: true },
+                  { label: 'Tooling', value: 'High CapEx', negative: true },
+                ],
+                verdict: 'Locked to one body length.',
+              },
+              {
+                name: 'Ladder Frame',
+                badge: 'Rejected',
+                isSelected: false,
+                tagline: 'Steel Rails',
+                media: {
+                  kind: 'render',
+                  label: 'LADDER FRAME',
+                  ratio: 'auto',
+                  fit: 'contain',
+                  src: 'assets/Project_1/Renders/render_4.png',
+                  alt: 'Ladder frame packaging study',
+                },
+                attributes: [
+                  { label: 'Durability', value: 'High', positive: true },
+                  { label: 'Floor', value: '> 500 mm', negative: true },
+                  { label: 'Stability', value: 'High CG', negative: true },
+                ],
+                verdict: 'Steep climb blocks elderly riders.',
+              },
+              {
+                name: 'EV Skateboard + Cage',
+                badge: 'Selected',
+                isSelected: true,
+                tagline: 'Battery + Cage',
+                media: {
+                  kind: 'render',
+                  label: 'EV SKATEBOARD',
+                  ratio: 'auto',
+                  fit: 'contain',
+                  src: 'assets/Project_1/Renders/Render_3.png',
+                  alt: 'Bharat Mobility Pod skateboard chassis render',
+                },
+                attributes: [
+                  { label: 'Floor', value: '< 320 mm', positive: true },
+                  { label: 'Stability', value: 'Low CG', positive: true },
+                  { label: 'Variants', value: '4 & 6-Seat', positive: true },
+                ],
+                verdict: 'Low floor, low CG, modular.',
+              },
+            ],
+          },
+        },
+        {
+          type: 'twoUp',
+          props: {
+            leftSpan: 7,
+            rightSpan: 5,
+            left: {
+              label: 'EV Skateboard & Cage',
+              media: {
+                kind: 'render',
+                ratio: 'auto',
+                fit: 'contain',
+                src: 'assets/Project_1/Renders/Render_3.png',
+                alt: 'Bharat Mobility Pod EV skateboard platform and structural spaceframe cage render',
+                caption:
+                  'Battery and e-axles below <320 mm floor.',
+              },
+            },
+            right: {
+              label: '6-Seat CAD Layout',
+              media: {
+                kind: 'render',
+                ratio: 'auto',
+                fit: 'contain',
+                src: 'assets/Project_1/Renders/Screenshot 2026-05-08 061233.png',
+                alt: 'Top-down orthographic CAD view of 6-seat forward-facing interior layout',
+                caption:
+                  '2×3 forward seats, central aisle.',
+              },
+            },
+          },
+        },
+        {
+          type: 'fullWidthImage',
+          props: {
+            bleed: false,
+            caption:
+              'Cabin: <320 mm flat floor, under-seat bays, grab loops.',
+            media: {
+              kind: 'render',
+              label: 'CABIN ERGONOMICS',
+              ratio: 'auto',
+              fit: 'contain',
+              src: 'assets/Project_1/Renders/Interior view of a compact autonomous last-mile mobility pod inspired by Tata Ace Magic proportions, designed for Tier 2 and Tier 3 Indian roads, futuristic yet realistic production-ready CMF, spacious 6.png',
+              alt: 'Interior cabin render showing forward-facing seats and flat floor',
+            },
+          },
+        },
+        {
+          type: 'divider',
+          props: {},
+        },
+      ],
+    },
+
+    /* ======================================================================
+       05 — SERVICE SYSTEM: A vehicle that knows when to move.
+       ====================================================================== */
+    {
+      id: 'cs-system-design',
       index: '05',
-      label: 'Engineering Direction',
-      title: 'ENGINEERING\nDIRECTION.',
-      statement: 'The platform dictates the passenger experience.',
-      emphasis: 'The platform dictates',
-      note: 'STRUCTURAL TOPOLOGY · EV SKATEBOARD',
-      body:
-        'Monocoque and ladder-frame options were evaluated and rejected. A flat EV skateboard delivers a step-in height under 320 mm and separates the drive platform from the cabin.',
-      media: {
-        kind: 'render',
-        label: 'ENGINEERING BLUEPRINT · FLAT-BED SKATEBOARD ARCHITECTURE',
-        ratio: 'auto',
-        src: 'assets/Project_1/Renders/Render_3.png',
-        alt: 'Flat-bed EV skateboard architecture render showing structural chassis, powertrain, and cabin frame',
-        fit: 'contain',
-        bg: '#f1f2f4',
-      },
-    }),
+      label: 'Service System',
+      title: 'A vehicle that knows when to move.',
+      intro:
+        'App and kiosk share one inventory; seat-back scans verify occupancy before fixed-route departure.',
+      blocks: [
+        {
+          type: 'serviceBlueprint',
+          props: {},
+        },
+        {
+          type: 'fullWidthImage',
+          props: {
+            bleed: false,
+            caption:
+              'Fixed-route tracking: halts only at safe bays.',
+            media: {
+              kind: 'video',
+              label: 'CORRIDOR SIMULATION',
+              ratio: 'auto',
+              fit: 'contain',
+              src: 'assets/Project_1/Photos/AI layer video/Vehicle_moving_on_orange_path_20260927154746.mp4',
+              alt: 'Simulation showing Bharat Mobility Pod operating along designated orange fixed-route corridor',
+            },
+          },
+        },
+        {
+          type: 'divider',
+          props: {},
+        },
+      ],
+    },
 
-    room({
-      id: 'cs-system-vision',
+    /* ======================================================================
+       06 — DEPLOYMENT: One platform. Multiple environments.
+       ====================================================================== */
+    {
+      id: 'cs-deployment-scale',
       index: '06',
-      label: 'System Vision',
-      title: 'SYSTEM\nVISION.',
-      statement: 'The vehicle was never the product. The network was.',
-      emphasis: 'The network was.',
-      note: 'ECOSYSTEM · ONE PLATFORM, MANY ROLES',
-      body:
-        'One chassis supports six bodies, from commuter pods to logistics carriers. AI dispatch matches pod size to demand, tap-and-go ticketing removes booking, and existing driver unions run the fleet.',
-      media: {
-        kind: 'video',
-        label: 'SYSTEM VISION · ONE PLATFORM, SIX MODULAR BODIES',
-        ratio: '21/9',
-        src: 'assets/Project_1/Photos/AI layer video/Vehicle_moving_on_orange_path_20260927154746.mp4',
-        alt: 'System vision video showing autonomous pod moving along guided orange network path',
-        caption: 'Autonomous Fleet Network · Simulation of pod navigating guided corridor trajectory',
-      },
-    }),
-
-    room({
-      id: 'cs-final-vehicle',
-      index: '07',
-      label: 'Final Vehicle',
-      title: 'FINAL\nVEHICLE.',
-      statement: 'Form is the resolution of every observed reality.',
-      emphasis: 'every observed reality.',
-      note: 'AESTHETIC RESOLUTION · CIVIC PRESENCE',
-      body:
-        'Compact 3,600 mm length, 1,380 mm width for narrow streets, six forward-facing seats on a flat floor. Calm and friendly rather than aggressive — a vehicle that belongs to the streets it serves.',
-      media: {
-        kind: 'render',
-        label: 'FINAL VEHICLE · CINEMATIC EXTERIOR 3/4',
-        ratio: 'auto',
-        src: 'assets/Project_1/Renders/Render_1.png',
-        alt: 'Final vehicle exterior render showing compact stance and panoramic glazing',
-        fit: 'contain',
-      },
-    }),
-
-    room({
-      id: 'cs-deployment',
-      index: '08',
       label: 'Deployment',
-      title: 'DEPLOYMENT.',
-      statement: 'Prove it on campus. Scale it to the city.',
-      emphasis: 'Scale it to the city.',
-      note: 'PHASED ROLLOUT',
-      body:
-        'Rollout starts in universities and industrial campuses where demand and charging can be validated, then expands to Tier 2 and Tier 3 feeder routes, schools and quick commerce.',
-    }),
+      title: 'One platform. Multiple environments.',
+      intro:
+        'Separate 4-seat and 6-seat variants share one skateboard, scaling from campuses to union-run corridors.',
+      blocks: [
+        {
+          type: 'deploymentComparison',
+          props: {},
+        },
+        {
+          type: 'fullWidthImage',
+          props: {
+            bleed: false,
+            caption:
+              'Final resolution: complete envelope at native proportions.',
+            media: {
+              kind: 'render',
+              label: 'FINAL RESOLUTION',
+              ratio: 'auto',
+              fit: 'contain',
+              src: 'assets/Project_1/Renders/render_2.png',
+              alt: 'Bharat Mobility Pod final studio render',
+            },
+          },
+        },
+      ],
+    },
   ],
 
   /**
-   * The Workshop entrance — one quiet doorway after Deployment.
-   * Owned by this project; rendered once, outside the chapter list.
+   * The Rabbit Hole / Workshop entrance — preserved immediately before the
+   * existing Garage double doors.
    */
   workshop: {
     line: 'The finished pod is only the last page.',
@@ -292,7 +539,6 @@ const bharatMobility = {
     label: 'Step into the workshop',
     href: '#bharat-mobility/workshop',
 
-    /** The studio floor — five stations. Content arrives later. */
     zones: [
       { id: 'field-notebook', name: 'Field Notebook', object: 'notebook', note: 'Streets, commuters, questions asked at tracker ranks.', content: fieldNotebook },
       { id: 'sketchbook', name: 'Sketchbook', object: 'sketchbook', note: 'Gestures, proportions, the ideas that didn’t survive.', content: sketchbookData },

@@ -28,6 +28,10 @@ import {
   DesignDecision,
   ObservationDecisionList,
   LearnDecideBlock,
+  TwoUpMedia,
+  ServiceBlueprint,
+  InfographicStrip,
+  DeploymentComparison,
 } from './components/index.js';
 
 /**
@@ -64,9 +68,11 @@ export const BLOCKS = {
   designDecision: DesignDecision,
   observationDecisions: ObservationDecisionList,
   learnDecide: LearnDecideBlock,
+  twoUp: TwoUpMedia,
+  serviceBlueprint: ServiceBlueprint,
+  infographic: InfographicStrip,
+  deploymentComparison: DeploymentComparison,
 };
-
-
 
 export function BlockRenderer({ block }) {
   const Component = BLOCKS[block?.type];

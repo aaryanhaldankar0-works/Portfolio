@@ -84,7 +84,7 @@ const workflowData = {
       media: {
         type: 'render',
         label: 'EXPLODED CHASSIS TOPOLOGY',
-        src: 'assets/Project_1/Renders/exploded view of this vehicle with flat bed ev structure with a,b,c pillars and seating position without steering like a autonomous vehicle showing battery section at the bottom with the motors at front  (1).png',
+        src: 'assets/Project_1/Renders/Render_3.png',
       },
     },
     {

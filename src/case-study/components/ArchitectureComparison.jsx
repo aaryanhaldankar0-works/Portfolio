@@ -12,7 +12,7 @@ import Media from './Media.jsx';
  */
 export default function ArchitectureComparison({
   title = 'FOUNDATIONAL ARCHITECTURE EVALUATION',
-  subtitle = 'Evaluating structural chassis topologies against Tier 2 & 3 operating conditions, passenger ingress ergonomics, and multi-body modularity.',
+  subtitle,
   options = [],
 }) {
   return (
@@ -53,15 +53,19 @@ export default function ArchitectureComparison({
             )}
 
             <div className="cs-archcompare__body">
-              <div className="cs-archcompare__section">
-                <span className="cs-archcompare__section-label">Why It Was Explored</span>
-                <p className="cs-archcompare__text">{opt.whyExplored}</p>
-              </div>
+              {opt.whyExplored && (
+                <div className="cs-archcompare__section">
+                  <span className="cs-archcompare__section-label">Why Explored</span>
+                  <p className="cs-archcompare__text">{opt.whyExplored}</p>
+                </div>
+              )}
 
-              <div className="cs-archcompare__section">
-                <span className="cs-archcompare__section-label">Engineering Limitations</span>
-                <p className="cs-archcompare__text">{opt.limitations}</p>
-              </div>
+              {opt.limitations && (
+                <div className="cs-archcompare__section">
+                  <span className="cs-archcompare__section-label">Limitations</span>
+                  <p className="cs-archcompare__text">{opt.limitations}</p>
+                </div>
+              )}
 
               {opt.attributes && opt.attributes.length > 0 && (
                 <div className="cs-archcompare__attrs">

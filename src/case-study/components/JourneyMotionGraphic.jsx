@@ -147,25 +147,25 @@ export default function JourneyMotionGraphic() {
 
   // Active distance category metadata
   let categoryNum = '01';
-  let categoryLabel = 'SHORT DISTANCE';
-  let categoryDistance = '1 – 3 km';
-  let categoryRoute = 'Direct Pedestrian Walk · 0 Transfers · 15–25 min';
+  let categoryLabel = 'SHORT';
+  let categoryDistance = '1–3 km';
+  let categoryRoute = 'Walk · 0 Transfers · 15–25 min';
   let frictionBadge = '0 TRANSFERS';
   let frictionTone = 'neutral';
 
   if (isPhase2) {
     categoryNum = '02';
-    categoryLabel = 'MODERATE DISTANCE';
-    categoryDistance = '3 – 8 km';
-    categoryRoute = 'First-Mile Walk + Shared Tracker · 1 Transfer · 30–45 min';
-    frictionBadge = '1 TRANSFER NODE';
+    categoryLabel = 'MODERATE';
+    categoryDistance = '3–8 km';
+    categoryRoute = 'Walk + Tracker · 1 Transfer · 30–45 min';
+    frictionBadge = '1 TRANSFER';
     frictionTone = 'accent';
   } else if (isPhase3 || isReset) {
     categoryNum = '03';
-    categoryLabel = 'LONG DISTANCE';
-    categoryDistance = '8 – 25 km';
-    categoryRoute = 'Multi-Leg Corridor: Walk + Feeder + Normal Bus · 65–85 min';
-    frictionBadge = '2 TRANSFER BOTTLENECKS';
+    categoryLabel = 'LONG';
+    categoryDistance = '8–25 km';
+    categoryRoute = 'Walk + Feeder + Bus · 2 Transfers · 65–85 min';
+    frictionBadge = '2 TRANSFERS';
     frictionTone = 'accent-high';
   }
 
@@ -505,9 +505,9 @@ export default function JourneyMotionGraphic() {
 
         {/* Quiet Bottom Synthesis Datum */}
         <div className="cs-journey-motion__footer">
-          <span className="cs-journey-motion__footer-tag">KEY COMMUTE INSIGHT</span>
+          <span className="cs-journey-motion__footer-tag">INSIGHT</span>
           <span className="cs-journey-motion__footer-text">
-            As distance scales, friction shifts from road speed to compounding transfer delays.
+            Transfer waits, not road speed, break the Tier 2 commute.
           </span>
         </div>
       </div>

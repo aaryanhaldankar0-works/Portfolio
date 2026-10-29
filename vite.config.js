@@ -20,9 +20,12 @@ function copyStaticFolders(folders) {
           cpSync(src, resolve(__dirname, 'dist', folder), { recursive: true });
         }
       });
-      // Ensure SPA fallback redirect for Netlify
+      // Ensure asset protection and SPA fallback redirect for Netlify
       import('node:fs').then(({ writeFileSync }) => {
-        writeFileSync(resolve(__dirname, 'dist', '_redirects'), '/* /index.html 200\n');
+        writeFileSync(
+          resolve(__dirname, 'dist', '_redirects'),
+          '/assets/* /assets/:splat 200\n/* /index.html 200\n'
+        );
       });
     },
   };
@@ -38,6 +41,7 @@ export default defineConfig({
   },
   server: {
     open: true,
+    allowedHosts: ['fun-devices-freedom-slowly.trycloudflare.com'],
     watch: {
       ignored: ['**/assets/**', '**/Media/**'],
     },

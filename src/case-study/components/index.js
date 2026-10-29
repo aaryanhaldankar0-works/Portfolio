@@ -43,10 +43,13 @@ export { default as DesignQuestion } from './DesignQuestion.jsx';
 export { default as DesignDecision } from './DesignDecision.jsx';
 export { default as ObservationDecisionList } from './ObservationDecisionList.jsx';
 export { default as LearnDecideBlock } from './LearnDecideBlock.jsx';
+export { default as TwoUpMedia } from './TwoUpMedia.jsx';
+export { default as ServiceBlueprint } from './ServiceBlueprint.jsx';
+export { default as InfographicStrip } from './InfographicStrip.jsx';
+export { default as DeploymentComparison } from './DeploymentComparison.jsx';
 
 // Shared primitives
 export { default as CaseSection } from './CaseSection.jsx';
 export { default as Media } from './Media.jsx';
 export { default as Reveal } from './Reveal.jsx';
 export { default as TextSlot } from './TextSlot.jsx';
-

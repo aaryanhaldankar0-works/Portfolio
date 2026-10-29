@@ -328,4 +328,39 @@
   margin-top: 0.3rem;
 }
 
+/* Progressive Loading & Error States */
+.datum-tag.streaming {
+  color: var(--accent-clay, #d97757);
+  animation: pulse-streaming 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes pulse-streaming {
+  from { opacity: 0.95; }
+  to { opacity: 0.45; }
+}
+
+.datum-tag.error {
+  color: #ef4444;
+}
+
+.promenade-retry-btn {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--accent-clay, #d97757);
+  border: none;
+  padding: 0.2rem 0.55rem;
+  cursor: pointer;
+  pointer-events: auto;
+  border-radius: 2px;
+  transition: opacity 0.2s ease;
+}
+
+.promenade-retry-btn:hover {
+  opacity: 0.85;
+}
+
+
 

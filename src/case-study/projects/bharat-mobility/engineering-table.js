@@ -95,7 +95,7 @@ const engineeringTableData = {
     title: 'EXPLODED SUBSYSTEM TOPOLOGY',
     subtitle: 'Decoupling heavy mechanical propulsion from human civic architecture.',
     image:
-      'assets/Project_1/Renders/exploded view of this vehicle with flat bed ev structure with a,b,c pillars and seating position without steering like a autonomous vehicle showing battery section at the bottom with the motors at front  (1).png',
+      'assets/Project_1/Renders/Render_3.png',
     alt: 'Exploded engineering blueprint showing rolling EV flat bed chassis, A, B, C spaceframe pillars, and seating tray',
     subsystems: [
       {

@@ -1,10 +1,16 @@
+import { useRotatedImage } from './useRotatedImage.js';
+
 /**
- * ImagePlaceholder — the base media slot.
- * - With `src`: renders the real asset (drop-in ready for future content).
- * - Without `src`: renders an elegant studio placeholder labelled with the
- *   intended asset (e.g. "FIELD PHOTOGRAPHY"). No fake imagery is generated.
+ * ImagePlaceholder — renders project imagery without cropping or distortion.
+ * Follows the core rule:
+ *   display: block;
+ *   width: 100%;
+ *   height: auto;
+ *   object-fit: contain;
+ *   object-position: center;
  *
- * Variants: 'image' | 'sketch' | 'render'
+ * Never forces fixed aspect ratios or overflow:hidden that crop vehicle extremities,
+ * annotations, or dimensions.
  */
 const KIND = {
   image: 'Image',
@@ -17,44 +23,35 @@ function toAspect(ratio) {
   return String(ratio).replace(/\s*[/:]\s*/, ' / ');
 }
 
-function toLabel(ratio) {
-  if (!ratio || ratio === 'auto' || ratio === 'natural') return 'AUTO';
-  return String(ratio).replace(/\s*[/:]\s*/, ':');
-}
-
-function resolveSrc(s) {
-  if (!s) return undefined;
-  if (s.startsWith('http://') || s.startsWith('https://') || s.startsWith('data:') || s.startsWith('/')) {
-    return encodeURI(s);
-  }
-  return '/' + encodeURI(s);
-}
-
 export default function ImagePlaceholder({
   label = 'IMAGE',
-  ratio = '16/9',
+  ratio = 'auto',
   variant = 'image',
   src,
   alt,
   caption,
   className = '',
   controls = false,
-  fit,
+  fit = 'contain',
   bg,
+  rotate = 0,
 }) {
   const isAutoRatio = !ratio || ratio === 'auto' || ratio === 'natural';
-  const aspect = toAspect(ratio);
-  const style = {
-    ...(aspect ? { aspectRatio: aspect } : {}),
-    ...(bg ? { background: bg } : {}),
-  };
-  const safeSrc = resolveSrc(src);
+  const aspect = isAutoRatio ? undefined : toAspect(ratio);
+  const isVideo = Boolean(src && (src.endsWith('.mp4') || src.endsWith('.webm') || variant === 'video'));
+  const { src: safeSrc, pendingRotation } = useRotatedImage(src, isVideo ? 0 : rotate);
 
   return (
     <figure className={`cs-figure${className ? ` ${className}` : ''}`}>
       {src ? (
-        <div className={`cs-media${isAutoRatio ? ' cs-media--auto' : ''}`} style={style}>
-          {src.endsWith('.mp4') || src.endsWith('.webm') || variant === 'video' ? (
+        <div
+          className={`cs-media${isAutoRatio ? ' cs-media--auto' : ''}`}
+          style={{
+            ...(aspect ? { aspectRatio: aspect } : {}),
+            ...(bg ? { background: bg } : {}),
+          }}
+        >
+          {isVideo ? (
             <video
               src={safeSrc}
               autoPlay
@@ -66,10 +63,11 @@ export default function ImagePlaceholder({
               controlsList="nofullscreen nodownload noremoteplayback noplaybackrate"
               tabIndex={-1}
               style={{
-                width: '100%',
-                height: isAutoRatio ? 'auto' : '100%',
-                objectFit: fit || 'cover',
                 display: 'block',
+                width: '100%',
+                height: 'auto',
+                objectFit: fit,
+                objectPosition: 'center',
                 pointerEvents: controls ? 'auto' : 'none',
               }}
             />
@@ -78,12 +76,15 @@ export default function ImagePlaceholder({
               src={safeSrc}
               alt={alt || label}
               loading="lazy"
+              className="project-image"
               style={{
-                width: '100%',
-                height: isAutoRatio ? 'auto' : '100%',
-                objectFit: fit || (isAutoRatio ? undefined : 'cover'),
                 display: 'block',
+                width: '100%',
+                height: 'auto',
+                objectFit: fit,
+                objectPosition: 'center',
                 ...(bg ? { background: bg } : {}),
+                ...(pendingRotation ? { transform: `rotate(${pendingRotation}deg)` } : {}),
               }}
             />
           )}
@@ -91,7 +92,10 @@ export default function ImagePlaceholder({
       ) : (
         <div
           className={`cs-ph cs-ph--${variant}`}
-          style={style}
+          style={{
+            aspectRatio: aspect || '16 / 9',
+            ...(bg ? { background: bg } : {}),
+          }}
           role="img"
           aria-label={`${label} — asset pending`}
         >
@@ -110,8 +114,6 @@ export default function ImagePlaceholder({
               Asset pending
             </span>
           </div>
-
-          <span className="cs-ph__ratio">{toLabel(ratio)}</span>
         </div>
       )}
       {caption && <figcaption className="cs-figure__caption">{caption}</figcaption>}
