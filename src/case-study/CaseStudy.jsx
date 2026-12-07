@@ -2,6 +2,9 @@ import { useRef, useState, useCallback } from 'react';
 import { Hero, SectionNavigation, CaseSection, NextProject, BackDoor, RabbitHole, Workshop } from './components/index.js';
 import { BlockRenderer } from './blocks.jsx';
 import useActiveSection from './hooks/useActiveSection.js';
+import ProjectOverview from './components/ProjectOverview.jsx';
+import PrototypeRoom from './components/PrototypeRoom.jsx';
+import BharatStory from './components/BharatStory.jsx';
 
 /**
  * CaseStudy — orchestrates a project's case study from its config.
@@ -70,6 +73,7 @@ export default function CaseStudy({ config, project = {}, nextProject, onNavigat
 
   return (
     <article ref={rootRef} className="cs" data-project={config.id} style={accentStyle}>
+      {config.id === 'bharat-mobility' ? <BharatStory /> : <>
       <Hero
         index={hero.index}
         category={hero.category || project.category}
@@ -78,7 +82,9 @@ export default function CaseStudy({ config, project = {}, nextProject, onNavigat
         meta={meta}
         media={hero.media}
         actions={hero.actions || []}
-      />
+      >
+        <ProjectOverview overview={config.overview} />
+      </Hero>
 
       <SectionNavigation
         sections={sections.map(({ id, label, index }) => ({ id, label, index }))}
@@ -86,6 +92,20 @@ export default function CaseStudy({ config, project = {}, nextProject, onNavigat
         progress={progress}
         title={hero.title || project.title}
       />
+
+      {config.overview?.process && (
+        <section className="cs-overview" aria-label="Design process at a glance">
+          <h2>Design process at a glance</h2>
+          <div className="cs-overview__process">
+            {config.overview.process.map(({ title, image, alt, caption }) => (
+              <figure key={title}>
+                {image && <img src={image} alt={alt} loading="lazy" />}
+                <figcaption><strong>{title}</strong><p>{caption}</p></figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="cs-chapters">
         {sections.map((section) => (
@@ -105,6 +125,7 @@ export default function CaseStudy({ config, project = {}, nextProject, onNavigat
         ))}
       </div>
 
+      </>}
       {/* 01: Compact Rabbit Hole — Entrance to Original Deep Dive */}
       {config.workshop && (
         <RabbitHole
@@ -115,10 +136,16 @@ export default function CaseStudy({ config, project = {}, nextProject, onNavigat
       )}
 
       {/* 02: Behind the Design — Architectural Double Door to 3D Garage */}
-      <BackDoor
-        projectId={config.id}
-        projectTitle={hero.title || project.title}
-      />
+      <section id="project-model" className="cs-overview">
+        <h2>Explore the 3D model</h2>
+        <PrototypeRoom
+          title={project.title}
+          tagline="Drag to rotate. Zoom to explore the form."
+          modelUrl={project.garageModel}
+          specs={{}}
+          modes={[{ id: 'material', label: 'Material' }]}
+        />
+      </section>
 
       {nextProject && <NextProject project={nextProject} onNavigate={onNavigateProject} />}
     </article>

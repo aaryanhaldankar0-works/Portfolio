@@ -44,6 +44,7 @@
 
 /* Global Editorial Container Alignment for Case Study Sections */
 .cs-hero__intro,
+.cs-overview,
 .cs-hero__meta,
 .cs-section__header,
 .cs-section__blocks,
@@ -52,6 +53,46 @@
   width: min(calc(100% - 2 * var(--page-gutter)), var(--content-max));
   margin-inline: auto;
   box-sizing: border-box;
+}
+
+.cs-overview {
+  padding-block: clamp(24px, 4vw, 48px);
+}
+
+.cs-overview__summary,
+.cs-overview__process {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  gap: clamp(16px, 2.5vw, 32px);
+}
+
+.cs-overview__summary > div,
+.cs-overview figure {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 12px;
+  margin: 0;
+}
+
+.cs-overview dt {
+  font-weight: 700;
+}
+
+.cs-overview dd,
+.cs-overview figcaption p {
+  margin: 4px 0 0;
+}
+
+.cs-overview h2 {
+  margin-bottom: 20px;
+}
+
+.cs-overview figure img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: var(--surface);
+  display: block;
+  margin-bottom: 10px;
 }
 
 /* Full-width container exception (avoids 100vw scrollbar leakage) */

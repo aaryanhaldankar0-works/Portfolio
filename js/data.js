@@ -11,7 +11,7 @@ const PORTFOLIO_DATA = {
       slug: 'bharat-mobility-pod',
       number: '01',
       title: 'Bharat Mobility Pod',
-      subtitle: 'Autonomous Transit for Tier 2 & 3 India',
+      subtitle: 'Shared electric transit concept for Tier 2 and 3 Indian corridors, from context research to vehicle packaging.',
       category: 'Mobility / Transportation / Systems',
       discipline: 'Transportation Design / Shared Mobility',
       year: '2024',
@@ -26,11 +26,10 @@ const PORTFOLIO_DATA = {
       tagline: 'Autonomous Last-Mile Transit Pod for Tier 2 & 3 Indian Corridors',
       specs: {
         'Dimensions': '3,600 L × 1,380 W × 1,700 H mm',
-        'Wheelbase': '2,350 mm Low-Floor EV Stance',
-        'Capacity': '6 PAX Forward-Facing (1.3m Aisle)',
+        'Cabin': 'Forward-facing seating study',
         'Platform': 'Steel Spaceframe + EV Skateboard',
         'Body Structure': 'Swappable Thermoplastic Panels',
-        'Drive System': 'Level 4 Autonomous Sensor Suite'
+        'Autonomy Study': 'Concept sensor placement; not validated'
       }
     },
     {
@@ -38,7 +37,7 @@ const PORTFOLIO_DATA = {
       slug: 'ebs-guardian',
       number: '02',
       title: 'EBS Guardian',
-      subtitle: 'Emergency Communication Systems',
+      subtitle: 'Emergency communication hardware concept exploring form, interaction and operation in remote terrain.',
       category: 'Industrial Design / Product / Systems',
       discipline: 'Disaster Resilience & Emergency Hardware',
       year: '2024',
@@ -87,14 +86,13 @@ const PORTFOLIO_DATA = {
       modelUrl: 'assets/Project_1/3D Models/Detailed Sharp V2 · Highest 3D model.glb',
       specs: {
         'Dimensions': '3,600 L × 1,380 W × 1,700 H mm',
-        'Wheelbase': '2,350 mm Low-Floor EV Stance',
-        'Capacity': '6 PAX Forward-Facing (1.3m Aisle)',
+        'Cabin': 'Forward-facing seating study',
         'Platform': 'Steel Spaceframe + EV Skateboard',
         'Body Structure': 'Swappable Thermoplastic Panels',
-        'Drive System': 'Level 4 Autonomous Sensor Suite'
+        'Autonomy Study': 'Concept sensor placement; not validated'
       },
       sectionsTitle: 'Case Study & Engineering Architecture',
-      sectionsSubtitle: 'A production-focused autonomous micro-transit ecosystem engineered for high-density Indian urban centers.',
+      sectionsSubtitle: 'A shared-mobility concept for Indian cities, exploring vehicle architecture, passenger access and fleet operations.',
       sections: [
         {
           title: 'Urban Bottlenecks & Mobility Void',

@@ -11,13 +11,26 @@ import prototypeData from './bharat-mobility/prototype.js';
 const bharatMobility = {
   id: 'bharat-mobility',
   next: 'ebs-tech',
+  overview: {
+    summary: {
+      Brief: 'Explore a shared electric shuttle for narrow streets in Tier 2 and Tier 3 Indian cities.',
+      'Work shown': 'Field observations, hand sketches, vehicle packaging studies, and concept renders.',
+      Stage: 'Concept. Vehicle dimensions and autonomy features are design proposals.',
+    },
+    process: [
+      { title: 'Street constraint', caption: 'Narrow corridors shaped the footprint and the choice of a fixed route.' },
+      { title: 'Explore the silhouette', image: 'assets/Project_1/Sketches/extracted/sketch-side-profile.png', alt: 'Hand sketch of a pod side profile', caption: 'Side profile sketches explored how to fit the cabin into a compact footprint.' },
+      { title: 'Choose the package', image: 'assets/Project_1/Renders/Render_3.png', alt: 'Render of the skateboard chassis', caption: 'The skateboard layout was chosen to support a low floor and a modular body.' },
+      { title: 'Resolve the concept', image: 'assets/Project_1/Renders/render_2.png', alt: 'Exterior studio render of the Bharat Mobility Pod', caption: 'The final render brings the compact footprint and upright cabin together.' },
+    ],
+  },
 
   hero: {
     index: '01',
     category: 'Fixed-Route Shared Mobility',
     title: 'BHARAT MOBILITY POD',
     subtitle:
-      'Fixed-route shared electric mobility for narrow Tier 2 & 3 corridors — not an on-demand taxi.',
+      'A shared electric shuttle concept for fixed routes on narrow streets in Tier 2 and Tier 3 Indian cities.',
     media: {
       kind: 'render',
       label: 'BHARAT MOBILITY POD · HERO RENDER',
@@ -34,7 +47,7 @@ const bharatMobility = {
       { label: 'Corridor', value: 'Bidholi → Ghanta Ghar' },
     ],
     actions: [
-      { label: 'Explore in Virtual Garage (3D)', href: '#immersive-garage' },
+      { label: 'Explore the 3D model', href: '#project-model' },
     ],
   },
 

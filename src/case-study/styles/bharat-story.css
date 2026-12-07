@@ -1,0 +1,38 @@
+.bharat-story { --story-accent: #9e492f; color: var(--text); background: var(--bg); }
+.bharat-story figure { margin: 0; }
+.cs #project-model { scroll-margin-top: 64px; }
+.bharat-story img { display: block; width: 100%; height: auto; }
+.bharat-story figcaption { padding: 14px 0; font-size: .78rem; color: var(--muted); }
+.bharat-cover { padding: clamp(36px, 7vw, 110px) var(--page-gutter) 0; max-width: 1600px; margin: auto; }
+.bharat-cover > p, .bharat-label { font-size: .78rem; letter-spacing: .08em; color: var(--story-accent); margin-bottom: 24px; }
+.bharat-cover h1 { font-size: clamp(3.4rem, 9vw, 9rem); line-height: .96; letter-spacing: -.065em; font-weight: 500; margin: 0; }
+.bharat-cover h1 em { font-style: normal; color: var(--muted); }
+.bharat-cover__lede { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin: 36px 0 48px; }
+.bharat-cover__lede p { font-size: clamp(1.1rem, 2vw, 1.7rem); line-height: 1.4; }
+.bharat-cover__lede a { color: inherit; padding-block: 12px; }
+.bharat-cover figure img { max-height: 850px; object-fit: contain; background: #141517; }
+.bharat-spread { max-width: 1440px; margin: auto; padding: clamp(64px, 10vw, 160px) var(--page-gutter); display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); gap: clamp(24px, 4vw, 64px); align-items: center; }
+.bharat-copy { grid-column: span 5; max-width: 52ch; }
+.bharat-copy h2 { font-size: clamp(2.2rem, 4.5vw, 4.6rem); line-height: 1.06; letter-spacing: -.045em; font-weight: 500; margin: 0 0 28px; }
+.bharat-copy p { line-height: 1.8; margin-bottom: 18px; }
+.bharat-copy h3 { font-size: clamp(1.6rem, 3vw, 3rem); line-height: 1.15; margin-bottom: 20px; font-weight: 500; }
+.bharat-context > figure { grid-column: 7 / -1; }
+.bharat-context > figure img { max-height: 620px; object-fit: cover; }
+.bharat-context .bharat-context__inset { grid-column: 3 / 9; }
+.bharat-sketches { background: #f5f4f0; color: #252623; }
+.bharat-sketches .bharat-copy { grid-column: span 6; }
+.bharat-sketches figure { grid-column: span 6; }
+.bharat-sketches img { mix-blend-mode: multiply; }
+.bharat-sketches .bharat-sketches__hero { grid-column: 1 / -1; }
+.bharat-package > figure { grid-column: 7 / -1; }
+.bharat-package > figure:nth-of-type(2) { grid-column: 1 / 9; }
+.bharat-package__note { grid-column: 9 / -1; font-size: .85rem; color: var(--muted); }
+.bharat-resolution { padding: clamp(60px, 8vw, 120px) var(--page-gutter); max-width: 1600px; margin: auto; }
+.bharat-resolution .bharat-copy { max-width: 750px; margin: 0 0 48px auto; }
+.bharat-resolution img { max-height: 1000px; object-fit: contain; background: #141517; }
+@media(max-width: 700px) {
+  .bharat-cover__lede { align-items: start; flex-direction: column; }
+  .bharat-spread { grid-template-columns: 1fr; }
+  .bharat-spread > *, .bharat-sketches .bharat-copy, .bharat-spread > figure, .bharat-context .bharat-context__inset, .bharat-sketches .bharat-sketches__hero, .bharat-package > figure:nth-of-type(2) { grid-column: 1; }
+  .bharat-cover h1 { overflow-wrap: anywhere; }
+}

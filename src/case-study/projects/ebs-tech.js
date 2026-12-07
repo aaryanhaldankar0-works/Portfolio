@@ -25,22 +25,29 @@ const img = (label, src, alt, caption, ratio = '16/9') => ({
 const ebsTech = {
   id: 'ebs-tech',
   next: 'bharat-mobility',
+  overview: {
+    summary: {
+      Brief: 'Explore how people in remote terrain could receive trusted emergency alerts during a communications outage.',
+      'Work shown': 'Context research, handheld form studies, physical controls, and a proposed off-grid communication system.',
+      Stage: 'Hardware concept. Network range and performance are design assumptions.',
+    },
+  },
 
   hero: {
     index: '02',
     category: 'Disaster Resilience & Emergency Hardware Design',
     title: 'EMERGENCY COMMUNICATION SYSTEMS',
-    subtitle: 'A decentralized kinetic mesh transceiver engineered for Himalayan disaster silence and infrastructural collapse.',
+    subtitle: 'An emergency communication hardware concept for Himalayan communities during infrastructure outages.',
     media: {
       kind: 'image',
-      label: 'EBS GUARDIAN · PHYSICAL PROTOTYPE',
+      label: 'EBS GUARDIAN · CONCEPT RENDER',
       src: 'assets/Project_2/Renders/Render_1.png',
-      alt: 'EBS Guardian hardware prototype in deployed emergency alert state',
+      alt: 'EBS Guardian render showing the proposed emergency alert interface',
       ratio: '21/9',
     },
     showSpecs: true,
     actions: [
-      { label: 'Explore in Colonnade Garage (Bay 02)', href: '#immersive-garage' },
+      { label: 'Explore the 3D model', href: '#project-model' },
     ],
   },
 
@@ -198,9 +205,9 @@ const ebsTech = {
             weight: 'media',
             reverse: false,
             media: img(
-              'EBS GUARDIAN · PHYSICAL PROTOTYPE',
+              'EBS GUARDIAN · CONCEPT RENDER',
               'assets/Project_2/Renders/Render_1.png',
-              'EBS Guardian functional hardware prototype in deployed emergency alert state',
+              'EBS Guardian concept render showing the proposed emergency alert state',
               'EBS Guardian Prototype: High-visibility hazard orange housing, tactile switchgear, and active alert readout.',
               '16/9'
             ),

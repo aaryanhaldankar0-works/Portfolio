@@ -26,6 +26,16 @@
 
   const DEFAULT_TITLE = 'Aaryan Haldankar | Mobility & Vehicle Design';
 
+  function shouldHandleClientNavigation(event, link) {
+    return event.button === 0 &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.shiftKey &&
+      !event.altKey &&
+      (!link.target || link.target === '_self') &&
+      !link.hasAttribute('download');
+  }
+
   class PortfolioRouter {
     constructor() {
       this.currentSlug = null;
@@ -115,6 +125,7 @@
       const backBtn = document.getElementById('project-back-btn');
       if (backBtn) {
         backBtn.addEventListener('click', (e) => {
+          if (!shouldHandleClientNavigation(e, backBtn)) return;
           e.preventDefault();
           this.navigate('/', { scrollToProjects: true });
         });
@@ -124,6 +135,7 @@
       const garageLink = document.getElementById('project-garage-link');
       if (garageLink) {
         garageLink.addEventListener('click', (e) => {
+          if (!shouldHandleClientNavigation(e, garageLink)) return;
           e.preventDefault();
           const bay = ID_TO_BAY[this.currentProjectId] ?? 0;
           this.navigate('/#immersive-garage', { targetBay: bay });
@@ -137,8 +149,22 @@
       const link = e.target.closest('a');
       if (!link) return;
 
+      // Keep native browser behavior for new-tab, new-window, and download actions.
+      if (!shouldHandleClientNavigation(e, link)) return;
+
       const href = link.getAttribute('href');
       if (!href) return;
+
+      // Resolve in-page anchors against the current view despite the root base URL.
+      if (href.startsWith('#') && href.length > 1 && !e.defaultPrevented) {
+        const target = document.getElementById(href.slice(1));
+        if (target && target.getClientRects().length) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          window.history.replaceState(null, '', window.location.pathname + href);
+          return;
+        }
+      }
 
       // Handle dedicated project routes /work/*
       if (href.startsWith('/work/') || link.hasAttribute('data-project-slug')) {
@@ -179,6 +205,20 @@
       if (workMatch) {
         const slug = workMatch[1];
         const projectId = SLUG_TO_ID[slug] || slug;
+
+        const project = typeof PORTFOLIO_DATA !== 'undefined' && PORTFOLIO_DATA.getProjectBySlug
+          ? PORTFOLIO_DATA.getProjectBySlug(slug)
+          : null;
+        const hasCaseStudy = window.CaseStudy && typeof window.CaseStudy.has === 'function'
+          ? window.CaseStudy.has(projectId)
+          : null;
+
+        if (!project || hasCaseStudy === false) {
+          window.history.replaceState(null, '', '/');
+          this.showHomepageView();
+          return;
+        }
+
         this.showProjectView(slug, projectId, options);
       } else {
         this.showHomepageView(options);

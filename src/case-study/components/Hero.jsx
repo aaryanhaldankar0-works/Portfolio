@@ -13,7 +13,7 @@ import TextSlot from './TextSlot.jsx';
  *  media     media descriptor for the hero visual (full-bleed)
  *  actions   [{ label, href, onClick }]
  */
-export default function Hero({ index, category, title, tagline, meta = [], media, actions = [] }) {
+export default function Hero({ index, category, title, tagline, meta = [], media, actions = [], children }) {
   return (
     <header className="cs-hero">
       <div className="cs-hero__intro">
@@ -22,7 +22,7 @@ export default function Hero({ index, category, title, tagline, meta = [], media
           {category && <span className="cs-eyebrow">{category}</span>}
         </Reveal>
 
-        <Reveal as="h2" className="cs-hero__title" delay={80}>
+        <Reveal as="h1" className="cs-hero__title" delay={80}>
           {title}
         </Reveal>
 
@@ -50,6 +50,8 @@ export default function Hero({ index, category, title, tagline, meta = [], media
           )}
         </div>
       </div>
+
+      {children}
 
       {media && (
         <Reveal className="cs-hero__visual cs-bleed" delay={120}>
