@@ -5,6 +5,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/pdf/view.pdf",
+      "destination": "/pdf/Aaryan-Haldankar-Portfolio.pdf"
+    },
+    {
       "source": "/pdf",
       "destination": "/pdf/index.html"
     },
@@ -17,14 +21,36 @@
     {
       "source": "/pdf/:path*",
       "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" },
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/pdf/view.pdf",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/pdf"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "inline; filename=\"Aaryan-Haldankar-Portfolio.pdf\""
+        }
       ]
     },
     {
       "source": "/pdf/Aaryan-Haldankar-Portfolio.pdf",
       "headers": [
-        { "key": "Content-Disposition", "value": "attachment; filename=\"Aaryan-Haldankar-Portfolio.pdf\"" }
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"Aaryan-Haldankar-Portfolio.pdf\""
+        }
       ]
     },
     {
@@ -39,8 +65,14 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
       ]
     }
   ]
