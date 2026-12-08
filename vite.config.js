@@ -32,7 +32,7 @@ function copyStaticFolders(folders) {
 }
 
 export default defineConfig({
-  plugins: [react(), copyStaticFolders(['assets', 'Media', 'js', 'css'])],
+  plugins: [react(), copyStaticFolders(['assets', 'Media', 'js', 'css', 'pdf'])],
   // Existing static folders are served from the project root as-is.
   publicDir: false,
   build: {
